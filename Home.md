@@ -1,1 +1,1 @@
-Welcome to the pt_lib wiki!
+[Описание библиотеки pt_lib](Описание-библиотеки-pt_lib)
