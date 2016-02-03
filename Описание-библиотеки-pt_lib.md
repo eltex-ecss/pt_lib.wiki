@@ -223,16 +223,20 @@ ast(Str, 1).
 * `{internal_error, {Module, {FileName, Line}, ErrorDescriptor, Callstack}}` - внутренняя ошибка в pt_lib. Module = atom(), имя модуля сгенерировавшего ошибку; FileName = string(), имя файла в котором произошла ошибка; Line = integer(), номер строки в файле FileName в которой ошибка; ErrorDescriptor = term(), описание ошибки; Callstack = [{module, function}], колстек.
 
 ## Интерфейс
-* `match(AST, ASTPattern) -> [AST]` - возвращает список поддеревьев AST удовлетворяющих шаблону ASTPattern. Например:
-```erlang
+* `match(AST, ASTPattern) -> [AST]`
+
+ Возвращает список поддеревьев AST удовлетворяющих шаблону ASTPattern. Например:
+ ```erlang
 % вернет список всех вызовов foo/1
 pt_lib:match(AST, ast_pattern("foo($_).",_))
 ```
 * `replace(AST, ASTPattern, Value) -> AST`
-Возвращает AST в котором все поддеревья удовлетворяющие шаблону ASTPattern заменены на Value.
+
+ Возвращает AST в котором все поддеревья удовлетворяющие шаблону ASTPattern заменены на Value.
 * `replace(AST, ASTPattern, Guards, Value) -> AST`
-Возвращает AST в котором все поддеревья удовлетворяющие шаблону ASTPattern заменены на Value. Например:
-```erlang
+
+ Возвращает AST в котором все поддеревья удовлетворяющие шаблону ASTPattern заменены на Value. Например:
+ ```erlang
 %% заменяет все вызовы foo/1 от атомов на goo/1
 pt_lib:replace(AST,
     ast_pattern("foo($A).", Line), % Шаблон
@@ -240,8 +244,8 @@ pt_lib:replace(AST,
     ast("goo($A).", Line)).        % На что заменяем
 ```
 * `replace(AST, [Replace]) -> AST`
-`Replace = {ASTPattern, Guards, Value} | {ASTPattern, Value}`. Возвращает AST в котором все поддеревья удовлетворяющие шаблону ASTPattern заменены на Value. Например:
-```erlang
+ `Replace = {ASTPattern, Guards, Value} | {ASTPattern, Value}`. Возвращает AST в котором все поддеревья удовлетворяющие шаблону ASTPattern заменены на Value. Например:
+ ```erlang
 %% заменяет все вызовы foo/1 от атомов на goo/1,
 %% а вызовы от листов на doo/1
 pt_lib:replace(AST,
@@ -256,99 +260,131 @@ pt_lib:replace(AST,
     }]).
 ```
 * `replace_first(AST, ASTPattern, Value) -> AST`
-Аналогично replace но заменяется только первое поддерево удовлетворяющее шаблону ASTPattern.
+
+ Аналогично replace но заменяется только первое поддерево удовлетворяющее шаблону ASTPattern.
 * `replace(AST, Fun) -> AST`
-`Fun = fun(Elem) -> NewElem` Каждое поддерево SubTree в AST заменяет на Fun(SubTree) (аналог lists:map).
+
+ `Fun = fun(Elem) -> NewElem` Каждое поддерево SubTree в AST заменяет на Fun(SubTree) (аналог lists:map).
 * `replace(AST, Fun) -> AST`
-`Fun = fun(Elem) -> NewElem` Каждое поддерево SubTree в AST заменяет на Fun(SubTree) (аналог lists:map).
+
+ `Fun = fun(Elem) -> NewElem` Каждое поддерево SubTree в AST заменяет на Fun(SubTree) (аналог lists:map).
 * `replace_fold(AST, Fun, InitAcc) -> {AST, ResAcc}`
-`Fun = fun(Elem, AccIn) -> {NewElemen, AccOut}` Аналогично replace(AST, Fun) но позволяет передавать аккумулятор. (аналог lists:mapfoldl)
+
+ `Fun = fun(Elem, AccIn) -> {NewElemen, AccOut}` Аналогично replace(AST, Fun) но позволяет передавать аккумулятор. (аналог lists:mapfoldl)
 * `get_module_name(AST) -> Module`
-`Module = atom()` Вытаскивает имя модуля из AST модуля.
+
+ `Module = atom()` Вытаскивает имя модуля из AST модуля.
 * `get_file_name(AST) -> Filename`
-`Filename = string()` Вытаскивает имя файла из AST.
+
+ `Filename = string()` Вытаскивает имя файла из AST.
 * `get_attribute_value(Attribute, AST) -> [AttributeValue]`
-`AttributeValue = term()` Возвращает список атрибутов из AST. Например в исходном коде:
-```erlang
+
+ `AttributeValue = term()` Возвращает список атрибутов из AST. Например в исходном коде:
+ ```erlang
 -attr1(a).
 -attr2(b).
 -attr1([c,d]).
 ```
-тогда при модификации можно писать:
-```erlang
+ тогда при модификации можно писать:
+ ```erlang
 A = pt_lib:get_attribute_value(attr1, AST), % [a,c,d]
 B = pt_lib:get_attribute_value(attr2, AST),% [b]
 ```
 * `ast2str(AST) -> ASTString`
-Преобразует AST в текстовое представление. Например:
-```erlang
+
+ Преобразует AST в текстовое представление. Например:
+ ```erlang
 % выводит "A = 1"
 io:format("~s", [pt_lib:ast2str(ast("A = 1.", 1))]).
 ```
 * `str2ast(Str, Line) ->`
-Строит AST на основе текстового представления программы. Примечание: главное отличие вызова str2ast от использования цитирования ast(Str, Line), в том что в первом случае это обычный вызов функции и соответственно параметр Str можно конструировать на лету, но в нем нельзя использовать синтаксис цитирования. Например:
-```erlang
+
+ Строит AST на основе текстового представления программы. Примечание: главное отличие вызова str2ast от использования цитирования ast(Str, Line), в том что в первом случае это обычный вызов функции и соответственно параметр Str можно конструировать на лету, но в нем нельзя использовать синтаксис цитирования. Например:
+ ```erlang
 pt_lib:str2ast("a.", 1) =:= {atom, 0, a}
 ```
 * `add_function(AST, FunAST) -> AST`
-Добавляет функцию описанную FunAST в дерево AST (и экспортирует ее). Например:
-```erlang
+
+ Добавляет функцию описанную FunAST в дерево AST (и экспортирует ее). Например:
+ ```erlang
 pt_lib:add_function(AST, ast("double(X) -> 2 * X.", 0))
 ```
 * `add_local_function(AST, FunAST) ->`
-Аналогично add_function только добавляет локальную функцию.
+ 
+ Аналогично add_function только добавляет локальную функцию.
 * `remove_function(AST, FunAST) -> AST`
-Удаляет функцию FunAST из AST. Например:
-```erlang
+
+ Удаляет функцию FunAST из AST. Например:
+ ```erlang
 [F] = pt_lib:match(ast_pattern("double/2 [...$_...].")),
 pt_lib:remove_function(AST, F).
 ```
 * `is_string(AST) -> true | false`
-Возвращает true если AST представляет собой переменную, т.е. является термом вида {string, _, _}. Может использоваться в гвардах.
+
+ Возвращает true если AST представляет собой переменную, т.е. является термом вида {string, _, _}. Может использоваться в гвардах.
 * `is_atom(_Variable) -> true | false`
-Возвращает true если AST представляет собой атом, т.е. является термом вида {atom, _, _}. Может использоваться в гвардах.
+
+ Возвращает true если AST представляет собой атом, т.е. является термом вида {atom, _, _}. Может использоваться в гвардах.
 * `is_list(_Variable) -> true | false`
-Возвращает true если AST представляет собой список, т.е. является термом вида {cons, _, _, _}, либо {nil, _}. Может использоваться в гвардах.
+
+ Возвращает true если AST представляет собой список, т.е. является термом вида {cons, _, _, _}, либо {nil, _}. Может использоваться в гвардах.
 * `is_function(_Variable) -> true | false`
-Возвращает true если AST представляет собой функцию, т.е. является термом вида {function, _, _, _, _}. Может использоваться в гвардах.
+
+ Возвращает true если AST представляет собой функцию, т.е. является термом вида {function, _, _, _, _}. Может использоваться в гвардах.
 * `is_fun(_Variable) -> true | false`
-Возвращает true если AST представляет собой fun, т.е. является термом вида {'fun', _, _, _}. Может использоваться в гвардах.
+
+ Возвращает true если AST представляет собой fun, т.е. является термом вида {'fun', _, _, _}. Может использоваться в гвардах.
 * `is_variable(_Variable) -> true | false`
-Возвращает true если AST представляет собой переменную, т.е. является термом вида {var, _, _}. Может использоваться в гвардах.
+
+ Возвращает true если AST представляет собой переменную, т.е. является термом вида {var, _, _}. Может использоваться в гвардах.
 * `is_tuple(_Variable) -> true | false`
-Возвращает true если AST представляет собой кортеж, т.е. является термом вида {tuple, _, _}. Может использоваться в гвардах.
+
+ Возвращает true если AST представляет собой кортеж, т.е. является термом вида {tuple, _, _}. Может использоваться в гвардах.
 * `is_term(AST) -> true | false`
-Возвращает true если AST представляет собой erlang term. !Нельзя использовать в гвардах.
+
+ Возвращает true если AST представляет собой erlang term. !Нельзя использовать в гвардах.
 * `is_term_or_var(AST) -> true | false`
-Возвращает true если AST представляет собой erlang term либо переменную. **Нельзя использовать в гвардах.** Например: 
-```erlang
+
+ Возвращает true если AST представляет собой erlang term либо переменную. **Нельзя использовать в гвардах.** Например: 
+ ```erlang
 pt_lib:is_term_or_var(ast("{a, b, c, D}", 0)) =:= true
 pt_lib:is_term_or_var(ast("{a, b, c, f(D)}", 0)) =:= false
 ```
 * `list_map(Fun, ListAST) -> ListAST`
-Fun = fun (Element) -> NewElement Аналог lists:map для cписков в форме AST.
+
+ Fun = fun (Element) -> NewElement Аналог lists:map для cписков в форме AST.
 * `list_map_fold(Fun, InitAcc, ListAST) -> {ListAST, ResAcc}`
-Fun = fun (Element, Acc) -> {NewElement, Acc} Аналог lists:mapfoldl для списков в форме AST.
+
+ Fun = fun (Element, Acc) -> {NewElement, Acc} Аналог lists:mapfoldl для списков в форме AST.
 * `list_fold(Fun, InitAcc, ListAST) -> ResAcc`
-Fun = fun (Element, Line, Acc) -> Acc Аналог lists:foldl для списков в форме AST.
+
+ Fun = fun (Element, Line, Acc) -> Acc Аналог lists:foldl для списков в форме AST.
 * `list_foldr(Fun, InitAcc, ListAST) -> ResAcc`
-Fun = fun (Element, Line, Acc) -> Acc Аналог lists:foldr для списков в форме AST.
+
+ Fun = fun (Element, Line, Acc) -> Acc Аналог lists:foldr для списков в форме AST.
 * `list_reverse(ListAST) -> ListAST`
-Аналог lists:reverse для списков в форме AST.
+
+ Аналог lists:reverse для списков в форме AST.
 * `list_concat(ListAST1, ListAST2) -> ListAST`
-Конкатенация двух списков.
+
+ Конкатенация двух списков.
 * `create_new_ast(ModuleName) -> AST`
-Создает чистый AST для модуля с именем ModuleName.
+
+ Создает чистый AST для модуля с именем ModuleName.
 * `compile_to_beam(AST, BeamDir) -> ok.`
-Компилирует заданный AST и в случае успеха сохраняет соответсвующий .beam
+
+ Компилирует заданный AST и в случае успеха сохраняет соответсвующий .beam
 файл в директории BeamDir.
 * `compile_and_load(AST) -> ok`
-Компилирует заданный AST и в случает успеха загружает полученный код.
+
+ Компилирует заданный AST и в случает успеха загружает полученный код.
 * `compile(AST) -> {Module, Binary}.`
-Компилирует заданный AST и возвращает полученный binary() и имя модуля.
-* `abstract(Term, Line) -> AST`
-Преобразует терм в AST с заданной строкой. Например:
-```erlang
+
+ Компилирует заданный AST и возвращает полученный binary() и имя модуля.
+* `abstract(Term, Line) -> AST` 
+
+ Преобразует терм в AST с заданной строкой. Например:
+ ```erlang
 pt_lib:abstract(a, 1) =:= {atom, 1, a}
 ```
 * `format_error(ErrorDescription) -> String`
